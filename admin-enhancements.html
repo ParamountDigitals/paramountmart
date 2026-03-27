@@ -1,0 +1,477 @@
+<!-- ═══════════════════════════════════════════════════════════════════════════════════
+     ADMIN.HTML ENHANCEMENT SECTIONS
+     Add these sections to your existing admin.html in the appropriate tabs
+     ═══════════════════════════════════════════════════════════════════════════════════ -->
+
+<!-- ════ ENHANCED MEDIA MANAGER TAB ════ -->
+<section id="tab-media-enhanced" class="admin-tab" style="display:none;">
+  <div class="admin-tab-title">📸 Media Manager</div>
+  <div class="admin-tab-sub">Upload images & video, drag-and-drop support, and manage your hero slideshow.</div>
+
+  <!-- DRAG & DROP PHOTO LIBRARY -->
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <h3><i class="fas fa-images" style="color:var(--white);margin-right:8px;"></i>Photo Library</h3>
+      <button class="add-btn" onclick="document.getElementById('mediaLibUploadFile').click()">
+        <i class="fas fa-upload"></i> Upload
+      </button>
+    </div>
+    <div class="admin-section-body">
+      <!-- Drag & Drop Zone -->
+      <div id="mediaDropzone" class="media-dropzone">
+        <div class="media-dropzone-inner">
+          <div style="font-size:32px;margin-bottom:12px;">📁</div>
+          <div style="font-weight:600;margin-bottom:6px;">Drag files here to upload</div>
+          <div style="font-size:12px;color:var(--gray);">or click the upload button above</div>
+        </div>
+      </div>
+
+      <!-- Hidden file input -->
+      <input type="file" id="mediaLibUploadFile" accept="image/*,video/*" multiple style="display:none;" 
+        onchange="handleMediaFileSelect(event)"/>
+
+      <!-- Progress indicator -->
+      <div id="mediaUploadProgress" style="display:none;margin-top:16px;">
+        <div style="background:var(--dark3);border-radius:3px;height:6px;overflow:hidden;">
+          <div style="background:var(--white);height:100%;width:0%;animation:pulse 2s infinite;"></div>
+        </div>
+        <div id="mediaUploadText" style="font-size:11px;color:var(--gray);margin-top:6px;">Uploading...</div>
+      </div>
+
+      <!-- Media Library Grid -->
+      <div style="margin-top:20px;">
+        <p style="font-family:var(--font-sans);font-size:12px;color:var(--gray);margin-bottom:12px;">
+          Your uploaded media files are listed below. Click to copy link.
+        </p>
+        <div id="mediaLibGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;"></div>
+        <div id="mediaLibEmpty" style="color:var(--gray);font-family:var(--font-sans);font-size:12px;padding:40px 0;text-align:center;">
+          No media uploaded yet. Drag files above or click upload to get started.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO SLIDESHOW -->
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <h3><i class="fas fa-film" style="color:var(--white);margin-right:8px;"></i>Hero Slideshow</h3>
+      <button class="add-btn" onclick="toggleSlideForm()"><i class="fas fa-plus"></i> Add Slide</button>
+    </div>
+    <div class="admin-section-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px 20px;background:var(--dark3);border-radius:var(--radius);flex-wrap:wrap;">
+        <div>
+          <div style="font-family:var(--font-sans);font-size:9px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--white);margin-bottom:8px;">Display Time Per Slide</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <input type="range" id="slideshowInterval" min="2" max="30" value="8" step="1"
+              oninput="document.getElementById('intervalDisplay').textContent=this.value+'s'"
+              style="width:160px;accent-color:var(--white);"/>
+            <span id="intervalDisplay" style="font-family:var(--font-sans);font-size:14px;font-weight:700;color:var(--white);min-width:34px;">8s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slideshow List -->
+      <div id="slideshowList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="save-btn" onclick="saveSlideshowSettings()"><i class="fas fa-save"></i> Save Slideshow</button>
+        <button class="cancel-btn" onclick="resetSlideshowDefaults()"><i class="fas fa-undo"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ ENHANCED PROMO CODES EDITOR ════ -->
+<section id="tab-promos-enhanced" class="admin-tab" style="display:none;">
+  <div class="admin-tab-title">🎟️ Promo &amp; Discount Manager</div>
+  <div class="admin-tab-sub">Full control over promotional codes and discount tiers.</div>
+
+  <!-- PROMO CODES SECTION -->
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <h3><i class="fas fa-tag" style="color:var(--white);margin-right:8px;"></i>Promo Codes</h3>
+    </div>
+    <div class="admin-section-body">
+      <p style="font-family:var(--font-sans);font-size:12px;color:var(--gray);margin-bottom:20px;line-height:1.7;">
+        <strong>Percentage Discount:</strong> Give % off (e.g., 10% off)<br/>
+        <strong>Fixed Amount:</strong> Deduct fixed ₦ amount (e.g., ₦5,000 off)<br/>
+        <strong>Free Delivery:</strong> Waive shipping costs<br/>
+        All codes are case-insensitive. Changes apply instantly.
+      </p>
+      
+      <style>
+        .promo-header, .promo-row {
+          display: grid;
+          grid-template-columns: 120px 100px 80px 1fr 80px 120px;
+          gap: 10px;
+          align-items: center;
+          padding: 12px;
+          border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .promo-header {
+          font-weight: 700;
+          color: var(--gray);
+          font-family: var(--font-sans);
+          font-size: 10px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          background: var(--dark3);
+          border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .promo-row { font-size: 13px; }
+        .promo-col input, .promo-col select {
+          width: 100%;
+          background: var(--dark3);
+          border: 1px solid rgba(255,255,255,0.1);
+          color: var(--white);
+          padding: 8px 10px;
+          border-radius: 3px;
+          font-family: var(--font-crimson);
+        }
+        .promo-col input:focus, .promo-col select:focus {
+          border-color: var(--white);
+          outline: none;
+        }
+        .promo-actions { display: flex; gap: 6px; }
+        .promo-save-btn, .promo-create-btn, .promo-delete-btn, .promo-cancel-btn {
+          padding: 6px 10px;
+          border: 1px solid rgba(255,255,255,0.15);
+          border-radius: 3px;
+          font-family: var(--font-sans);
+          font-size: 10px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+          background: none;
+          color: var(--white);
+        }
+        .promo-save-btn, .promo-create-btn {
+          background: rgba(76,175,80,0.2);
+          border-color: #4caf50;
+          color: #81c784;
+        }
+        .promo-save-btn:hover, .promo-create-btn:hover {
+          background: rgba(76,175,80,0.3);
+        }
+        .promo-delete-btn, .promo-cancel-btn {
+          background: rgba(229,57,53,0.2);
+          border-color: #e53935;
+          color: #ef5350;
+        }
+        .promo-delete-btn:hover, .promo-cancel-btn:hover {
+          background: rgba(229,57,53,0.3);
+        }
+        .promo-toggle-col {
+          display: flex;
+          justify-content: center;
+        }
+        .promo-active-toggle {
+          position: relative;
+          display: inline-flex;
+          width: 44px;
+          height: 24px;
+          background: var(--dark3);
+          border-radius: 12px;
+          cursor: pointer;
+          border: 1px solid rgba(255,255,255,0.1);
+          padding: 2px;
+        }
+        .promo-active-toggle input {
+          display: none;
+        }
+        .promo-toggle-slider {
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          width: 20px;
+          height: 20px;
+          background: var(--gray);
+          border-radius: 10px;
+          transition: all 0.3s;
+        }
+        .promo-active-toggle input:checked + .promo-toggle-slider {
+          left: 22px;
+          background: #4caf50;
+        }
+        .promo-new-row { background: rgba(76,175,80,0.1); border-left: 3px solid #4caf50; }
+        @media(max-width:900px) {
+          .promo-header, .promo-row { grid-template-columns: 1fr; }
+        }
+      </style>
+
+      <div id="promoCodesEditor" style="border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px;"></div>
+      
+      <button class="add-btn" onclick="addPromoRow()" style="margin-right:10px;">
+        <i class="fas fa-plus"></i> Add New Code
+      </button>
+      <button class="save-btn" onclick="savePromoCodes()">
+        <i class="fas fa-save"></i> Save All Changes
+      </button>
+    </div>
+  </div>
+
+  <!-- BULK ORDER TIERS -->
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <h3><i class="fas fa-boxes" style="color:var(--white);margin-right:8px;"></i>Bulk Order Discounts</h3>
+    </div>
+    <div class="admin-section-body">
+      <p style="font-family:var(--font-sans);font-size:12px;color:var(--gray);margin-bottom:16px;line-height:1.7;">
+        Applied automatically at checkout based on total quantity — no promo code needed. Perfect for wholesale orders.
+      </p>
+      <div id="bulkTiersEditor" style="border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius); margin-bottom: 16px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="add-btn" onclick="addBulkTierRow()"><i class="fas fa-plus"></i> Add Tier</button>
+        <button class="save-btn" onclick="saveBulkTiers()"><i class="fas fa-save"></i> Save Tiers</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ ENHANCED ORDERS WITH CRYPTO VERIFICATION ════ -->
+<section id="tab-orders-enhanced" class="admin-tab" style="display:none;">
+  <div class="admin-tab-title">📦 Orders & Receipts</div>
+  <div class="admin-tab-sub">Manage all orders, verify crypto payments, and send customer receipts.</div>
+
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <h3>All Orders</h3>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <select id="orderStatusFilter" class="admin-select" onchange="renderOrdersWithReceipts()">
+          <option value="all">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="exportOrders()">
+          <i class="fas fa-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+    <div class="admin-section-body" style="overflow-x:auto;">
+      <table class="admin-table" id="ordersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Gateway</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CRYPTO VERIFICATION PENDING -->
+  <div class="admin-section" style="border-color:#fb8c00;">
+    <div class="admin-section-head">
+      <h3 style="color:#fdd835;"><i class="fas fa-clock" style="margin-right:8px;"></i>Pending Crypto Verification</h3>
+    </div>
+    <div class="admin-section-body">
+      <p style="font-family:var(--font-sans);font-size:12px;color:var(--gray);margin-bottom:16px;">
+        Orders paid with cryptocurrency that are awaiting blockchain confirmation.
+      </p>
+      <div id="pendingCryptoOrders" style="color:var(--gray);text-align:center;padding:40px;">
+        No pending crypto transactions.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CSS STYLES FOR ENHANCEMENTS ════ -->
+<style>
+/* Media Library Styles */
+.media-dropzone {
+  border: 2px dashed rgba(255,255,255,0.2);
+  border-radius: var(--radius);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: rgba(255,255,255,0.02);
+}
+
+.media-dropzone.drag-active {
+  border-color: var(--white);
+  background: rgba(255,255,255,0.08);
+  transform: scale(1.02);
+}
+
+.media-dropzone-inner {
+  color: var(--light-gray);
+  font-family: var(--font-sans);
+}
+
+.media-lib-item {
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--dark3);
+  transition: all 0.2s;
+}
+
+.media-lib-item:hover {
+  border-color: rgba(255,255,255,0.3);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.media-lib-thumb {
+  width: 100%;
+  height: 90px;
+  background: var(--dark4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.media-lib-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-lib-video-icon {
+  font-size: 32px;
+  opacity: 0.7;
+}
+
+.media-lib-info {
+  padding: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.media-lib-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-lib-meta {
+  font-size: 9px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+
+.media-lib-actions {
+  display: flex;
+  padding: 6px;
+  gap: 6px;
+}
+
+.media-lib-copy, .media-lib-delete {
+  flex: 1;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--white);
+  padding: 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.media-lib-copy:hover {
+  background: rgba(76,175,80,0.2);
+  border-color: #4caf50;
+}
+
+.media-lib-delete:hover {
+  background: rgba(229,57,53,0.2);
+  border-color: #e53935;
+}
+
+/* Order table enhancements */
+.order-row { transition: all 0.2s; }
+.order-row:hover { background: rgba(255,255,255,0.02); }
+.order-status-pending { opacity: 0.7; }
+.order-status-paid { border-left: 3px solid #4caf50; }
+.order-status-shipped { border-left: 3px solid #81c784; }
+.order-status-delivered { border-left: 3px solid #66bb6a; }
+.order-status-cancelled { opacity: 0.6; border-left: 3px solid #e53935; }
+
+.action-btn {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--white);
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+  margin: 2px;
+}
+
+.action-btn:hover {
+  border-color: var(--white);
+  background: rgba(255,255,255,0.1);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Age restriction toggle */
+.cat-admin-card.cat-admin-restricted {
+  border-color: #fb8c00;
+  background: rgba(251,140,0,0.05);
+}
+
+.cat-age-badge {
+  background: #ef5350;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.cat-age-toggle-wrap {
+  display: flex;
+  gap: 6px;
+}
+
+.cat-age-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: none;
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cat-age-btn.cat-age-yes {
+  background: rgba(229,57,53,0.2);
+  border-color: #e53935;
+  color: #ef5350;
+}
+
+.cat-age-btn.cat-age-no {
+  background: rgba(76,175,80,0.2);
+  border-color: #4caf50;
+  color: #81c784;
+}
+
+.cat-age-btn:hover {
+  transform: translateY(-1px);
+}
+</style>

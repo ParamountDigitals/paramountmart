@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paramount Admin Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .login-box {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 24px;
+    }
+    
+    .login-box p {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .login-button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity 0.3s;
+    }
+    
+    .login-button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    
+    .login-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .message.show {
+      display: block;
+    }
+    
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+    
+    .info-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    
+    .info-box code {
+      background: white;
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-family: monospace;
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2>🔐 Paramount Admin</h2>
+    <p>Sign in to your account</p>
+    
+    <div class="info-box">
+      <strong>Demo Login:</strong>
+      <div>User: <code>paramount_admin</code></div>
+      <div>Pass: <code>PDS@2024#SecureAdmin!</code></div>
+    </div>
+    
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" value="paramount_admin" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" value="PDS@2024#SecureAdmin!" required>
+      </div>
+      
+      <button type="submit" class="login-button" id="btn">Sign In</button>
+    </form>
+    
+    <div id="msg" class="message"></div>
+  </div>
+
+  <script>
+    async function handleLogin(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('btn');
+      const msg = document.getElementById('msg');
+      
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      msg.classList.remove('show', 'success', 'error');
+      
+      try {
+        console.log('Attempting login...');
+        console.log('Username:', username);
+        console.log('Password:', password);
+        
+        // Try sending plain credentials first
+        const response = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        
+        console.log('Response status:', response.status);
+        const data = await response.json();
+        console.log('Response:', data);
+        
+        if (data.ok || (response.ok && data.token)) {
+          msg.textContent = '✅ Login successful!';
+          msg.className = 'message show success';
+          
+          if (data.token) {
+            sessionStorage.setItem('pes_admin_token', data.token);
+          }
+          sessionStorage.setItem('pes_admin_auth', '1');
+          
+          setTimeout(() => {
+            window.location.href = '/admin';
+          }, 500);
+        } else {
+          msg.textContent = '❌ ' + (data.error || 'Login failed');
+          msg.className = 'message show error';
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+        msg.textContent = '❌ Error: ' + err.message;
+        msg.className = 'message show error';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+  </script>
+</body>
+</html>
